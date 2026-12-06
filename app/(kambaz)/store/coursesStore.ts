@@ -1,16 +1,25 @@
 "use client";
 
 import { create } from "zustand";
-import coursesJson from "../database/courses.json";
 
-export type Course = (typeof coursesJson)[number];
+export type Course = {
+  _id: string;
+  name: string;
+  number?: string;
+  startDate?: string;
+  endDate?: string;
+  department?: string;
+  credits?: number;
+  description?: string;
+  image?: string;
+};
 
 const emptyCourse: Course = {
   _id: "0",
   name: "New Course",
   number: "New Number",
-  startDate: "2023-09-10",
-  endDate: "2023-12-15",
+  startDate: "2026-09-10",
+  endDate: "2026-12-15",
   department: "D123",
   credits: 4,
   description: "New Description",
@@ -29,12 +38,7 @@ export const useCoursesStore = create<CoursesStore>((set) => ({
   courses: [],
   setCourses: (courses) => set({ courses }),
   addCourse: (course) =>
-    set((state) => ({
-      courses: [
-        ...state.courses,
-        { ...emptyCourse, ...course, _id: crypto.randomUUID() },
-      ],
-    })),
+    set((state) => ({ courses: [...state.courses, course] })),
   deleteCourse: (courseId) =>
     set((state) => ({
       courses: state.courses.filter((course) => course._id !== courseId),

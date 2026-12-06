@@ -21,7 +21,7 @@ export type CourseModule = {
 type ModulesStore = {
   modules: CourseModule[];
   setModules: (modules: CourseModule[]) => void;
-  addModule: (module: { name: string; course: string }) => void;
+  addModule: (module: CourseModule) => void;
   deleteModule: (moduleId: string) => void;
   updateModule: (module: CourseModule) => void;
   editModule: (moduleId: string) => void;
@@ -31,18 +31,7 @@ export const useModulesStore = create<ModulesStore>((set) => ({
   modules: [],
   setModules: (modules) => set({ modules }),
   addModule: (module) =>
-    set((state) => ({
-      modules: [
-        ...state.modules,
-        {
-          _id: crypto.randomUUID(),
-          name: module.name,
-          description: "",
-          course: module.course,
-          lessons: [],
-        },
-      ],
-    })),
+    set((state) => ({ modules: [...state.modules, { lessons: [], ...module }] })),
   deleteModule: (moduleId) =>
     set((state) => ({
       modules: state.modules.filter((m) => m._id !== moduleId),

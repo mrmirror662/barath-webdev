@@ -1,3 +1,5 @@
+"use client";
+import { isFaculty, useAccountContext } from "../../../account/AccountContext";
 import {
   FaBell,
   FaBullhorn,
@@ -10,6 +12,8 @@ import {
 import { BiImport } from "react-icons/bi";
 import { MdDoNotDisturbAlt } from "react-icons/md";
 export default function CourseStatus() {
+  const { currentUser } = useAccountContext();
+  if (!isFaculty(currentUser)) return null;
   return (
     <div id="wd-course-status">
       <h2 className="mb-3 text-xl font-semibold">Course Status</h2>
