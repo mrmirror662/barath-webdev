@@ -22,11 +22,12 @@ export default function Quizzes() {
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
-    setQuizzes(await client.findQuizzesForCourse(cid));
-    if (currentUser && !faculty) {
-      const last = await client.findLastAttemptsForCourse(cid, currentUser._id);
-      setAttempts(Object.fromEntries(last.map((a) => [a.quiz, a])));
-    }
+    const [list, last] = await Promise.all([
+      client.findQuizzesForCourse(cid),
+      currentUser && !faculty ? client.findLastAttemptsForCourse(cid, currentUser._id) : Promise.resolve([] as Attempt[]),
+    ]);
+    setAttempts(Object.fromEntries(last.map((a) => [a.quiz, a])));
+    setQuizzes(list);
     setLoading(false);
   };
   useEffect(() => { load(); }, [cid, currentUser]);

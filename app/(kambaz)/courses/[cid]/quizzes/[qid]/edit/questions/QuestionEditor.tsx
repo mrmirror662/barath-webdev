@@ -8,12 +8,18 @@ export default function QuestionEditor({
   question,
   onCancel,
   onSave,
+  onDraftChange,
 }: {
   question: Question;
   onCancel: () => void;
   onSave: (q: Question) => void;
+  onDraftChange: (q: Question) => void;
 }) {
-  const [draft, setDraft] = useState<Question>(question);
+  const [draft, setDraftState] = useState<Question>(question);
+  const setDraft = (q: Question) => {
+    setDraftState(q);
+    onDraftChange(q);
+  };
   const set = (updates: Partial<Question>) => setDraft({ ...draft, ...updates });
 
   const changeType = (type: QuestionType) => {

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { FaPencilAlt, FaPlus, FaTrash } from "react-icons/fa";
 import * as client from "../../../client";
@@ -17,6 +17,7 @@ export default function QuizQuestionsEditor() {
   const [saved, setSaved] = useState<Question[]>([]);
   const [editing, setEditing] = useState<string[]>([]);
   const [message, setMessage] = useState("");
+  const drafts = useRef<Record<string, Question>>({});
 
   useEffect(() => {
     client.findQuizById(qid).then((q) => {
@@ -44,12 +45,14 @@ export default function QuizQuestionsEditor() {
     const next = questions.map((x) => (x._id === q._id ? q : x));
     setQuestions(next);
     setEditing(editing.filter((id) => id !== q._id));
+    delete drafts.current[q._id];
     const persisted = saved.some((s) => s._id === q._id)
       ? saved.map((s) => (s._id === q._id ? q : s))
       : [...saved, q];
     await persist(persisted);
   };
   const cancelQuestion = (q: Question) => {
+    delete drafts.current[q._id];
     const original = saved.find((s) => s._id === q._id);
     setQuestions(original ? questions.map((x) => (x._id === q._id ? original : x)) : questions.filter((x) => x._id !== q._id));
     setEditing(editing.filter((id) => id !== q._id));
@@ -59,7 +62,9 @@ export default function QuizQuestionsEditor() {
     await persist(saved.filter((s) => s._id !== q._id));
   };
   const saveAll = async () => {
-    await persist(questions);
+    const merged = questions.map((q) => (editing.includes(q._id) && drafts.current[q._id]) || q);
+    drafts.current = {};
+    await persist(merged);
     setEditing([]);
     setMessage("Questions saved");
     router.push(`/courses/${cid}/quizzes/${qid}`);
@@ -74,7 +79,8 @@ export default function QuizQuestionsEditor() {
         {questions.map((q, i) => (
           <li key={q._id}>
             {editing.includes(q._id) ? (
-              <QuestionEditor question={q} onCancel={() => cancelQuestion(q)} onSave={updateQuestion} />
+              <QuestionEditor question={q} onCancel={() => cancelQuestion(q)} onSave={updateQuestion}
+                onDraftChange={(d) => { drafts.current[q._id] = d; }} />
             ) : (
               <div className="wd-question-preview rounded border border-neutral-300">
                 <div className="flex items-center justify-between bg-neutral-100 px-3 py-2">

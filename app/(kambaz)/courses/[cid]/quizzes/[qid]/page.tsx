@@ -51,6 +51,8 @@ export default function QuizDetails() {
         <hr className="my-3" />
         {!quiz.published ? (
           <p className="text-neutral-600">This quiz is not available.</p>
+        ) : availability(quiz) !== "Available" ? (
+          <p id="wd-quiz-unavailable" className="mb-4 rounded bg-neutral-100 p-3">This quiz is {availability(quiz).toLowerCase()}.</p>
         ) : remaining > 0 ? (
           <div className="mb-4">
             <p className="mb-2 text-sm">Attempts used: {summary.count} of {allowed}</p>
@@ -107,6 +109,10 @@ export default function QuizDetails() {
       </div>
       <hr className="mb-3" />
       <h2 className="mb-3 text-2xl font-semibold">{quiz.title}</h2>
+      {quiz.description && (
+        <div id="wd-quiz-instructions" className="mb-4 rounded border border-neutral-200 bg-neutral-50 p-3 [&_ol]:list-decimal [&_ol]:ps-6 [&_ul]:list-disc [&_ul]:ps-6"
+          dangerouslySetInnerHTML={{ __html: quiz.description }} />
+      )}
       <dl className="mb-4 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1">
         {rows.map(([label, value]) => (
           <div key={label} className="contents">

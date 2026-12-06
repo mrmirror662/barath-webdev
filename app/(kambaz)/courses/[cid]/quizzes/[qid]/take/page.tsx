@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import * as client from "../../client";
 import QuizTaker from "../../QuizTaker";
-import { attemptsAllowed, type Answers, type Quiz } from "../../types";
+import { attemptsAllowed, availability, type Answers, type Quiz } from "../../types";
 import { isFaculty, useAccountContext } from "../../../../../account/AccountContext";
 
 export default function TakeQuiz() {
@@ -21,7 +21,7 @@ export default function TakeQuiz() {
       return;
     }
     Promise.all([client.findQuizById(qid), client.findAttemptsSummary(qid, currentUser._id)]).then(([q, s]) => {
-      if (!q.published || s.count >= attemptsAllowed(q)) {
+      if (!q.published || s.count >= attemptsAllowed(q) || availability(q) !== "Available") {
         router.replace(`/courses/${cid}/quizzes/${qid}`);
         return;
       }

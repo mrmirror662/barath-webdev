@@ -30,7 +30,10 @@ export default function AttemptResults({
   submittedAt?: string;
   attemptNumber?: number;
 }) {
-  const showCorrect = quiz.showCorrectAnswers !== "Never";
+  const dueEnd = quiz.dueDate ? new Date(quiz.dueDate.length === 10 ? `${quiz.dueDate}T23:59:59` : quiz.dueDate).getTime() : 0;
+  const showCorrect =
+    quiz.showCorrectAnswers === "Immediately" ||
+    (quiz.showCorrectAnswers === "After Due Date" && (!quiz.dueDate || Date.now() > dueEnd));
   return (
     <div id="wd-attempt-results">
       <div className="mb-3 rounded bg-neutral-100 p-3">

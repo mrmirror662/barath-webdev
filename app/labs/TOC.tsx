@@ -11,7 +11,7 @@ const LINKS = [
   { href: "/labs/lab6", id: "wd-lab6-link", label: "Lab 6", match: (p: string) => p.includes("/lab6") },
   { href: "/", id: "wd-kambaz-link", label: "Kambaz", match: () => false },
   { href: "https://github.com/mrmirror662/webdev-server", id: "wd-server-github-link", label: "Server GitHub", match: () => false },
-  { href: "https://webdev-server-a6-6f88.onrender.com", id: "wd-server-link", label: "Server", match: () => false },
+  { href: "https://webdev-server-project-6x6m.onrender.com", id: "wd-server-link", label: "Server", match: () => false },
   { href: "https://kambaz.dev/book/ch1", id: "wd-toc-book-link", label: "Chapter 1", match: () => false },
 ] as const;
 const activeStyle = {
