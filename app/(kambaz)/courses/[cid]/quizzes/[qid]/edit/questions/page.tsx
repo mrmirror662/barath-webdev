@@ -11,7 +11,7 @@ import { isFaculty, useAccountContext } from "../../../../../../account/AccountC
 export default function QuizQuestionsEditor() {
   const { cid, qid } = useParams<{ cid: string; qid: string }>();
   const router = useRouter();
-  const { currentUser } = useAccountContext();
+  const { currentUser, loaded } = useAccountContext();
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [saved, setSaved] = useState<Question[]>([]);
@@ -27,6 +27,7 @@ export default function QuizQuestionsEditor() {
     });
   }, [qid]);
 
+  if (!loaded) return <p>Loading…</p>;
   if (!isFaculty(currentUser)) return <p>Only faculty can edit quizzes.</p>;
   if (!quiz) return <p>Loading…</p>;
 

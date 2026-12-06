@@ -1,5 +1,6 @@
 import Link from "next/link";
 import * as db from "../../../../database";
+import FacultyOnly from "../../../../account/FacultyOnly";
 
 const field = "w-full rounded border border-neutral-300 px-3 py-2";
 const row = "mb-4 grid grid-cols-[160px_1fr] items-start gap-3";
@@ -12,7 +13,18 @@ export default async function AssignmentEditor({
 }) {
   const { cid, aid } = await params;
   const assignment = db.assignments.find((a) => a._id === aid);
+  const readOnly = (
+    <div id="wd-assignment-view" className="max-w-3xl">
+      <h2 className="mb-2 text-2xl font-semibold">{assignment?.title}</h2>
+      <p className="mb-3 text-neutral-700">{assignment?.description}</p>
+      <p className="text-sm">
+        <b>Points</b> {assignment?.points} · <b>Due</b> {assignment?.due} · <b>Available from</b> {assignment?.available}
+      </p>
+      <Link href={`/courses/${cid}/assignments`} className="mt-3 inline-block text-red-600">Back to Assignments</Link>
+    </div>
+  );
   return (
+    <FacultyOnly fallback={readOnly}>
     <div id="wd-assignments-editor" className="max-w-3xl">
       <label htmlFor="wd-name" className="mb-1 block">
         Assignment Name
@@ -117,5 +129,6 @@ export default async function AssignmentEditor({
         </Link>
       </div>
     </div>
+    </FacultyOnly>
   );
 }

@@ -4,6 +4,7 @@ export default function Labs() {
   return (
     <div id="wd-labs">
       <h1>Barath Keshav Basavapatna Keshav</h1>
+      <p id="wd-section">CS5610 Web Development · Section 9 · Fall 2026</p>
       <a
         id="wd-github"
         href="https://github.com/mrmirror662/barath-webdev"

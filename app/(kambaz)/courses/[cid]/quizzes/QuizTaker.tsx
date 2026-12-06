@@ -16,18 +16,17 @@ export function QuestionInput({
   value,
   onChange,
   disabled,
-  shuffleChoices,
+  choiceOrder,
 }: {
   question: Question;
   value: string | undefined;
   onChange: (value: string) => void;
   disabled?: boolean;
-  shuffleChoices?: boolean;
+  choiceOrder?: string[];
 }) {
-  const choices = useMemo(
-    () => (shuffleChoices ? shuffle(question.choices || []) : question.choices || []),
-    [question, shuffleChoices],
-  );
+  const choices = choiceOrder
+    ? choiceOrder.map((id) => question.choices.find((c) => c._id === id)).filter((c): c is Question["choices"][number] => !!c)
+    : question.choices || [];
   if (question.type === "TRUE_FALSE") {
     return (
       <div className="space-y-1">
@@ -70,6 +69,14 @@ export default function QuizTaker({
   const [answers, setAnswers] = useState<Answers>({});
   const [index, setIndex] = useState(0);
   const questions = quiz.questions || [];
+  const orders = useMemo(() => {
+    const result: Record<string, string[]> = {};
+    for (const q of quiz.questions || []) {
+      const ids = (q.choices || []).map((c) => c._id);
+      result[q._id] = quiz.shuffleAnswers ? shuffle(ids) : ids;
+    }
+    return result;
+  }, [quiz]);
   const shown = quiz.oneQuestionAtATime ? questions.slice(index, index + 1) : questions;
   const locked = (q: Question) =>
     quiz.lockQuestionsAfterAnswering && quiz.oneQuestionAtATime && questions.indexOf(q) < index;
@@ -87,7 +94,7 @@ export default function QuizTaker({
           </div>
           <div className="p-3">
             <div className="mb-3" dangerouslySetInnerHTML={{ __html: q.question }} />
-            <QuestionInput question={q} value={answers[q._id]} disabled={locked(q)} shuffleChoices={quiz.shuffleAnswers}
+            <QuestionInput question={q} value={answers[q._id]} disabled={locked(q)} choiceOrder={orders[q._id]}
               onChange={(v) => setAnswers({ ...answers, [q._id]: v })} />
           </div>
         </div>

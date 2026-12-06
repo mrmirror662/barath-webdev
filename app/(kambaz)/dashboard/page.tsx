@@ -96,7 +96,10 @@ export default function Dashboard() {
         {faculty ? "My Courses" : "Enrolled Courses"} ({courses.length})
       </h2>
       {!faculty && (
-        <button type="button" id="wd-show-all-courses" onClick={() => setShowAll(!showAll)}
+        <button type="button" id="wd-show-all-courses" onClick={async () => {
+            if (!showAll) await reload();
+            setShowAll(!showAll);
+          }}
           className="my-2 rounded bg-green-600 px-3 py-1.5 text-sm font-medium text-white">
           {showAll ? "Show my courses" : "Enroll in courses"}
         </button>

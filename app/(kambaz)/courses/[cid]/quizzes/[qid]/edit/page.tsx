@@ -10,10 +10,11 @@ import { isFaculty, useAccountContext } from "../../../../../account/AccountCont
 export default function QuizDetailsEditor() {
   const { cid, qid } = useParams<{ cid: string; qid: string }>();
   const router = useRouter();
-  const { currentUser } = useAccountContext();
+  const { currentUser, loaded } = useAccountContext();
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   useEffect(() => { client.findQuizById(qid).then(setQuiz); }, [qid]);
 
+  if (!loaded) return <p>Loading…</p>;
   if (!isFaculty(currentUser)) return <p>Only faculty can edit quizzes.</p>;
   if (!quiz) return <p>Loading…</p>;
 

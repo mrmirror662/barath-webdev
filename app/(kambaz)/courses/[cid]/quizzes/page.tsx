@@ -13,7 +13,7 @@ type SortBy = "name" | "due" | "available";
 export default function Quizzes() {
   const { cid } = useParams<{ cid: string }>();
   const router = useRouter();
-  const { currentUser } = useAccountContext();
+  const { currentUser, loaded } = useAccountContext();
   const faculty = isFaculty(currentUser);
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [attempts, setAttempts] = useState<Record<string, Attempt>>({});
@@ -30,7 +30,7 @@ export default function Quizzes() {
     setQuizzes(list);
     setLoading(false);
   };
-  useEffect(() => { load(); }, [cid, currentUser]);
+  useEffect(() => { if (loaded) load(); }, [cid, currentUser, loaded]);
 
   const addQuiz = async () => {
     const quiz = await client.createQuiz(cid, { title: "Unnamed Quiz" });

@@ -13,7 +13,7 @@ const yesNo = (v: boolean) => (v ? "Yes" : "No");
 export default function QuizDetails() {
   const { cid, qid } = useParams<{ cid: string; qid: string }>();
   const router = useRouter();
-  const { currentUser } = useAccountContext();
+  const { currentUser, loaded } = useAccountContext();
   const faculty = isFaculty(currentUser);
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [summary, setSummary] = useState<{ count: number; last: Attempt | null }>({ count: 0, last: null });
@@ -27,6 +27,7 @@ export default function QuizDetails() {
     }
   }, [qid, currentUser]);
 
+  if (!loaded) return <p>Loading…</p>;
   if (!quiz) return <p>Loading…</p>;
   const points = totalPoints(quiz.questions);
   const allowed = attemptsAllowed(quiz);

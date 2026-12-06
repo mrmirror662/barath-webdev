@@ -11,12 +11,13 @@ import { isFaculty, useAccountContext } from "../../../../../account/AccountCont
 
 export default function QuizPreview() {
   const { cid, qid } = useParams<{ cid: string; qid: string }>();
-  const { currentUser } = useAccountContext();
+  const { currentUser, loaded } = useAccountContext();
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [answers, setAnswers] = useState<Answers | null>(null);
   const [key, setKey] = useState(0);
   useEffect(() => { client.findQuizById(qid).then(setQuiz); }, [qid]);
 
+  if (!loaded) return <p>Loading…</p>;
   if (!isFaculty(currentUser)) return <p>Only faculty can preview quizzes.</p>;
   if (!quiz) return <p>Loading…</p>;
   const result = answers ? gradeQuiz(quiz, answers) : null;
