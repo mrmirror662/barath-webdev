@@ -14,16 +14,17 @@ export default function QuizQuestionsEditor() {
   const { currentUser, loaded } = useAccountContext();
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [questions, setQuestions] = useState<Question[]>([]);
-  const [saved, setSaved] = useState<Question[]>([]);
   const [editing, setEditing] = useState<string[]>([]);
   const [message, setMessage] = useState("");
   const drafts = useRef<Record<string, Question>>({});
+  const saved = useRef<Question[]>([]);
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
 
   useEffect(() => {
     client.findQuizById(qid).then((q) => {
       setQuiz(q);
       setQuestions(q.questions);
-      setSaved(q.questions);
+      saved.current = q.questions;
     });
   }, [qid]);
 
@@ -31,11 +32,13 @@ export default function QuizQuestionsEditor() {
   if (!isFaculty(currentUser)) return <p>Only faculty can edit quizzes.</p>;
   if (!quiz) return <p>Loading…</p>;
 
-  const persist = async (next: Question[]) => {
-    const updated = await client.updateQuiz(qid, { questions: next });
-    setQuiz(updated);
-    setSaved(updated.questions);
-    return updated.questions;
+  const persist = (next: Question[]) => {
+    saved.current = next;
+    const run = queue.current.then(() => client.updateQuiz(qid, { questions: next }));
+    queue.current = run.catch(() => undefined);
+    return run.then((updated) => {
+      if (saved.current === next) setQuiz(updated);
+    });
   };
   const addQuestion = () => {
     const q = newQuestion();
@@ -47,20 +50,18 @@ export default function QuizQuestionsEditor() {
     setQuestions(next);
     setEditing(editing.filter((id) => id !== q._id));
     delete drafts.current[q._id];
-    const persisted = saved.some((s) => s._id === q._id)
-      ? saved.map((s) => (s._id === q._id ? q : s))
-      : [...saved, q];
-    await persist(persisted);
+    const keep = new Set([...saved.current.map((x) => x._id), q._id]);
+    await persist(next.filter((x) => keep.has(x._id)));
   };
   const cancelQuestion = (q: Question) => {
     delete drafts.current[q._id];
-    const original = saved.find((s) => s._id === q._id);
+    const original = saved.current.find((x) => x._id === q._id);
     setQuestions(original ? questions.map((x) => (x._id === q._id ? original : x)) : questions.filter((x) => x._id !== q._id));
     setEditing(editing.filter((id) => id !== q._id));
   };
   const deleteQuestion = async (q: Question) => {
     setQuestions(questions.filter((x) => x._id !== q._id));
-    await persist(saved.filter((s) => s._id !== q._id));
+    await persist(saved.current.filter((x) => x._id !== q._id));
   };
   const saveAll = async () => {
     const merged = questions.map((q) => (editing.includes(q._id) && drafts.current[q._id]) || q);
