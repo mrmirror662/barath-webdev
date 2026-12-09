@@ -5,6 +5,7 @@ const LINKS = [
   { label: "Client GitHub repository", href: "https://github.com/mrmirror662/barath-webdev/tree/project", id: "wd-landing-client-repo" },
   { label: "Server GitHub repository", href: "https://github.com/mrmirror662/webdev-server/tree/project", id: "wd-landing-server-repo" },
   { label: "Deployed API (Render)", href: "https://webdev-server-project-6x6m.onrender.com", id: "wd-landing-server" },
+  { label: "Design and user document (PDF)", href: "/docs/design-and-user-guide.pdf", id: "wd-landing-design-doc" },
 ];
 
 export default function Landing() {

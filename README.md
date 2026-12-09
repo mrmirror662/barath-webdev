@@ -4,6 +4,8 @@ Kambaz is a learning management system built in CS 4550 / CS 5610. This final pr
 
 - **Client (this repo):** Next.js 16, React 19, Tailwind CSS, Zustand, axios
 - **Server:** [webdev-server](https://github.com/mrmirror662/webdev-server) — Node.js, Express, Mongoose, MongoDB Atlas
+- **Design and user document:** [public/docs/design-and-user-guide.pdf](public/docs/design-and-user-guide.pdf) — goals, architecture, data model, API, design decisions, and user guides for faculty and students
+- **Live app:** https://barath-webdev-git-project-thyself1.vercel.app · **Live API:** https://webdev-server-project-6x6m.onrender.com
 
 ## Features
 
